@@ -19,6 +19,13 @@ So every `git` this suite runs, directly or through `fkb`, is handed an
 environment with the whole `GIT_` namespace removed. Wholesale rather than by a
 list of the variables known to cause it: the list is long, git is free to add to
 it, and nothing this suite runs wants a `GIT_` variable it did not set itself.
+
+The developer's git configuration is the second way out, and `ISOLATION` closes
+it. A global `tag.gpgsign` makes `git tag` open an editor for the tag message
+and wait on it forever, which hangs the suite and with it the commit that ran
+it; `init.templateDir` copies the developer's own hooks into every `git init`.
+The autouse fixture in `conftest.py` applies both halves to the test process
+itself, so `git` started by a test, by `fkb` or by a script inherits them.
 """
 
 from __future__ import annotations
@@ -27,9 +34,22 @@ import os
 
 GIT_PREFIX = "GIT_"
 
+#: No user or system config, no editor and no prompt for any `git` this suite
+#: starts. `os.devnull` is `NUL` on Windows.
+ISOLATION: dict[str, str] = {
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_EDITOR": "true",
+    "GIT_TERMINAL_PROMPT": "0",
+}
+
 
 def outside_any_repository(**overrides: str) -> dict[str, str]:
-    """The current environment, minus every `GIT_` variable, plus what is passed.
+    """The current environment, minus every `GIT_` variable, plus `ISOLATION` and what is passed.
+
+    The autouse fixture already scrubs this process, so this is for the tests
+    that plant a `GIT_DIR` on purpose and still need a `git` of their own that
+    ignores it.
 
     The rest of the environment is carried rather than built from scratch, for
     the reason `_commit` gave before this existed: a hand-built environment
@@ -40,7 +60,7 @@ def outside_any_repository(**overrides: str) -> dict[str, str]:
     `GIT_AUTHOR_NAME` still can. Setting one deliberately is the opposite of
     inheriting it by accident.
     """
-    return {**without_git_variables(os.environ), **overrides}
+    return {**without_git_variables(os.environ), **ISOLATION, **overrides}
 
 
 def without_git_variables(env: dict[str, str] | os._Environ[str]) -> dict[str, str]:

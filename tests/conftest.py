@@ -13,11 +13,26 @@ is printed, so a run can be inspected by hand.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 from disposable_agent import DisposableAgent, build_disposable_agent
 from fake_home import FakeHome, build_fake_home
+from git_environment import GIT_PREFIX, ISOLATION
+
+
+@pytest.fixture(autouse=True)
+def isolated_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cut every test off from the repository it was started in and the developer's git config.
+
+    Done on `os.environ` rather than per call, so `git` run by a test, by `fkb`
+    or by a script all inherit it. See tests/git_environment.py.
+    """
+    for name in [name for name in os.environ if name.startswith(GIT_PREFIX)]:
+        monkeypatch.delenv(name)
+    for name, value in ISOLATION.items():
+        monkeypatch.setenv(name, value)
 
 
 @pytest.fixture
