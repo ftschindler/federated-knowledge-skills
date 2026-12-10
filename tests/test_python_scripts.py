@@ -243,3 +243,28 @@ def test_something_that_is_not_a_version_is_refused(tmp_path: Path) -> None:
     result = _next("v0.4", "patch")
     assert result.returncode != 0
     assert "not a version" in result.stderr
+
+
+def test_git_ignores_the_developers_own_configuration(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A global `tag.gpgsign` makes `git tag` open an editor and wait on it forever.
+
+    The suite runs from a commit hook, so that wait hangs the commit with it. The
+    poisoned config sits where git would look for it, and the autouse fixture in
+    conftest.py is all that keeps git from reading it.
+    """
+    home = tmp_path / "home"
+    home.mkdir()
+    poisoned = "[tag]\n\tgpgsign = true\n[commit]\n\tgpgsign = true\n[core]\n\teditor = false\n"
+    (home / ".gitconfig").write_text(poisoned)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    identity = ["-c", "user.email=test@invalid", "-c", "user.name=Test"]
+    for args in (
+        ["init", "-q"],
+        [*identity, "commit", "-q", "--allow-empty", "-m", "x"],
+        [*identity, "tag", "-a", "v1", "-m", "v1"],
+    ):
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True, timeout=30)

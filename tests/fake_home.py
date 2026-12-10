@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from disposable_agent import NOT_PART_OF_A_SKILL
-from git_environment import outside_any_repository, without_git_variables
+from git_environment import ISOLATION, outside_any_repository, without_git_variables
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_SKILL = REPO_ROOT / "skills" / "fkb"
@@ -110,7 +110,7 @@ class FakeHome:
         # The `GIT_` namespace goes too, because `fkb` shells out to git and
         # would otherwise scaffold a bundle straight into whichever repository
         # this suite was started from. See tests/git_environment.py.
-        merged = without_git_variables(os.environ)
+        merged = {**without_git_variables(os.environ), **ISOLATION}
         merged = {k: v for k, v in merged.items() if k not in {"XDG_CONFIG_HOME", "HOME", "USERPROFILE"}}
         merged.update(chosen)
         if "XDG_CONFIG_HOME" not in chosen:
