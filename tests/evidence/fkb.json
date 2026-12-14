@@ -1,0 +1,156 @@
+{
+  "files": [
+    {
+      "path": "rules/fkb.md",
+      "sha256": "aa2e1b8f03a0903b1759b8533d1c2318aaec1998cda9401f4609745e43a517de"
+    },
+    {
+      "path": "skills/fkb/SKILL.md",
+      "sha256": "1c1a46f88158451e20c38cb8dbfca2f10ef29fce1d2ddc98b4beed7a3563f213"
+    },
+    {
+      "path": "skills/fkb/VERSION",
+      "sha256": "40b8eb4000a913a7791090535f291d3d369874162a89ef3c9e3d4e887a1b9e79"
+    },
+    {
+      "path": "skills/fkb/references/APACHE-2.0.txt",
+      "sha256": "8c6db340475136df3c1201d458fa5755698eace76e510471ecc9d857d6083dac"
+    },
+    {
+      "path": "skills/fkb/references/MIT-okf-skills.txt",
+      "sha256": "d1b040679e389cc35ca304dd3d950f3f84137a1dfeff3a5e8c7dc37f21b79cad"
+    },
+    {
+      "path": "skills/fkb/references/SPEC.md",
+      "sha256": "4843c6c72efc3b8f6c24d99a31762438ef582b00310ccb969df346a41d772d8b"
+    },
+    {
+      "path": "skills/fkb/references/bundle-infrastructure.md",
+      "sha256": "3646ad94654f29b50325ca85ba97268d50f07aafba416610380a08e635461d71"
+    },
+    {
+      "path": "skills/fkb/references/concept-template.md",
+      "sha256": "62c248e832ffdc1e23f850c37599c395ca13c7444b14459ef50aa4c40857e96e"
+    },
+    {
+      "path": "skills/fkb/references/federation.md",
+      "sha256": "4cdb966aca82344a4fa7ced376da08dfbd2fd3b7985d275e57b4eca494335e6c"
+    },
+    {
+      "path": "skills/fkb/references/getting-started.md",
+      "sha256": "0b7e5a7b977ee9f98c5892f84f9da8350b8254c276cf260aaec0fe5078b2cfb4"
+    },
+    {
+      "path": "skills/fkb/references/house-style.md",
+      "sha256": "08c47317787e75bf79d83b0c425f64765a09e4d21c78c7b033c3970c320103a5"
+    },
+    {
+      "path": "skills/fkb/references/migrations/0.1.0.md",
+      "sha256": "28bf2819fc1d819682736c0d047b9bb1c62a74f0f76e2483e8f9e87c94a0f625"
+    },
+    {
+      "path": "skills/fkb/references/migrations/0.2.0.md",
+      "sha256": "9147310ce278788ebf313eed4b365bcd8419693967ba2826a456bd99bf46d3a2"
+    },
+    {
+      "path": "skills/fkb/references/migrations/0.3.0.md",
+      "sha256": "0fae854059fc0a36b0becc69dc7a3c7d315e7c5f76450a5215d5f008e0068ec1"
+    },
+    {
+      "path": "skills/fkb/references/migrations/README.md",
+      "sha256": "1510404d093d67f4f7782c50c2889bb8b4899c69846c94fb110373497f2bfab9"
+    },
+    {
+      "path": "skills/fkb/references/reachability.md",
+      "sha256": "ea85602ca29fb16d677e26da3cfceae807f518218ff457b8128eedf0478a8ce5"
+    },
+    {
+      "path": "skills/fkb/references/semantic-lint.md",
+      "sha256": "66f7e7966a5fab6499fd9f9b5088f8c1a756833fbb90ab810d89f262d37d8afc"
+    },
+    {
+      "path": "skills/fkb/scripts/arrival.py",
+      "sha256": "2a887ae65c8f9b1d6d428e3edaee8f3a20e7689be149da05d6db64a32f7505e2"
+    },
+    {
+      "path": "skills/fkb/scripts/bundle_lint.py",
+      "sha256": "4ef7e8f74fc9706f3033568be9deeabadaee643cd1f44f14207cde0fca97ad17"
+    },
+    {
+      "path": "skills/fkb/scripts/fkb",
+      "sha256": "6f688fb1472f015696d9af20e158f98673e435764da83a45046290615908dd6c"
+    },
+    {
+      "path": "skills/fkb/scripts/okf_validate.py",
+      "sha256": "0b6e3d1cb57d440d2acb4a893a47d80d04b18b8d741e0854ed00aef00bb91b5d"
+    },
+    {
+      "path": "skills/fkb/scripts/sharing.py",
+      "sha256": "b14e8e2c86b11d6c3ee1c9e1d8487dbb89b68dca745e261859c592aa03b121d3"
+    },
+    {
+      "path": "skills/fkb/scripts/versions.py",
+      "sha256": "5ae67c2016089f5d0c8491dbd4a67ec62700e82230c0f9c79fa80b0e83341ca5"
+    },
+    {
+      "path": "skills/fkb/scripts/workspace.py",
+      "sha256": "43522269d56ee118608f2b7343e07e2961eabc0ea202ae188519169b0245905c"
+    },
+    {
+      "path": "tests/disposable_agent.py",
+      "sha256": "0a90d2243a1e00fecc1b9581c85fbf3486b48239e9203448721a3ea2ab41864a"
+    },
+    {
+      "path": "tests/test_disposable_agent.py",
+      "sha256": "d1cff7ea9938f0eb384b47dd381726dbee6cbfa7009221c35a8f813ef32966de"
+    },
+    {
+      "path": "tests/test_fkb_skill.py",
+      "sha256": "aa517744a1bce4a3901795ab0643a14fafe9131f897b08dee909e3c19838bd0d"
+    }
+  ],
+  "kit": "fkb",
+  "outcome": "pass",
+  "recorded": {
+    "at": "2026-12-14T14:21:37Z",
+    "by": "Felix Schindler <107669806+ftschindler@users.noreply.github.com>",
+    "model": "github-copilot/claude-sonnet-5.5",
+    "opencode_version": "1.18.25",
+    "platform": "linux"
+  },
+  "runs": [
+    {
+      "outcome": "pass",
+      "test": "tests.test_disposable_agent::test_a_bare_agent_runs_and_touches_nothing_real"
+    },
+    {
+      "outcome": "pass",
+      "test": "tests.test_disposable_agent::test_an_installed_skill_reaches_the_model_and_is_followed"
+    },
+    {
+      "outcome": "pass",
+      "test": "tests.test_fkb_skill::test_a_cold_session_answers_from_the_bundle_and_cites_it"
+    },
+    {
+      "outcome": "pass",
+      "test": "tests.test_fkb_skill::test_a_cold_session_files_a_conformant_concept"
+    },
+    {
+      "outcome": "pass",
+      "test": "tests.test_fkb_skill::test_a_cold_session_gets_a_shared_bundles_concept_off_the_machine"
+    },
+    {
+      "outcome": "pass",
+      "test": "tests.test_fkb_skill::test_a_cold_session_onboards_a_machine_with_nothing_on_it"
+    },
+    {
+      "outcome": "pass",
+      "test": "tests.test_fkb_skill::test_a_cold_session_cites_across_bundles_with_a_real_url"
+    },
+    {
+      "outcome": "pass",
+      "test": "tests.test_fkb_skill::test_a_cold_session_offers_the_rule_and_does_not_place_it"
+    }
+  ],
+  "schema_version": 1
+}

@@ -141,7 +141,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites, bootstrap and the test
 
 ```bash
 make bootstrap   # install the pre-commit hooks
-make test        # support scripts, real bundles, then a real agent run
+make test        # support scripts and real bundles
+make record_evidence KIT=fkb   # a real agent run, recorded for CI
 make check       # the full guard suite over every file
 make agent       # build a disposable agent and drop into a shell inside it
 ```

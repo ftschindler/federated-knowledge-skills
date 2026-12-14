@@ -48,6 +48,18 @@ OPENCODE_VERSION = "1.18.25"
 # a 300s cap on a CI runner. A genuinely stuck run is caught by the job timeout.
 AGENT_RUN_TIMEOUT = 600
 
+# The model every run is asked to use, from `.scripts/record_evidence.py --model`.
+# Unset, opencode picks its own default, which with no credentials is one of its
+# free models - and from a CI runner those are out of quota, so a run waits on the
+# error until it times out. That is why this layer is recorded on a contributor's
+# machine rather than run in CI. Not `OPENCODE_`-prefixed, because that namespace
+# is stripped from the agent's environment.
+MODEL_VARIABLE = "FKB_AGENT_MODEL"
+
+# What a run needs from the contributor's real opencode profile: the credentials,
+# and nothing else. Copied rather than shared, so a run cannot write to them.
+CREDENTIALS = ("opencode/auth.json", "opencode/mcp-auth.json")
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Where this repo's own skills live once there are any. Absent during the design
@@ -174,8 +186,12 @@ class DisposableAgent:
         # Restored deliberately, pointing where the process actually is: tools
         # that read `PWD` should see the sandbox rather than nothing at all.
         env = {**self.env, "PWD": str(workdir)}
+        command = [str(self.opencode_bin), "run", "--format", "json"]
+        model = os.environ.get(MODEL_VARIABLE)
+        if model:
+            command += ["--model", model]
         proc = subprocess.Popen(
-            [str(self.opencode_bin), "run", "--format", "json", message],
+            [*command, message],
             env=env,
             cwd=workdir,
             stdin=subprocess.DEVNULL,
@@ -299,6 +315,26 @@ def _write_opencode_config(home: Path) -> None:
     )
 
 
+def _copy_credentials(home: Path) -> None:
+    """Copy this machine's opencode credentials into the agent's data directory.
+
+    Read from the real data directory before anything is redirected, so a run is
+    made against the assistant the contributor has already authenticated. A
+    machine with none gets an agent on opencode's free models, which is the
+    failure this layer was moved off CI for: `.scripts/record_evidence.py`
+    refuses to record without them.
+    """
+    real = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+    for relative in CREDENTIALS:
+        source = real / relative
+        if not source.is_file():
+            continue
+        target = home / ".local" / "share" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        target.chmod(0o600)
+
+
 def build_disposable_agent(root: Path, *, skills_dir: Path | None = REPO_SKILLS_DIR) -> DisposableAgent:
     """Build a disposable agent under `root`: install opencode, then the given skills.
 
@@ -328,6 +364,7 @@ def build_disposable_agent(root: Path, *, skills_dir: Path | None = REPO_SKILLS_
     opencode_bin = binaries[0] if binaries else candidates[0]
 
     _write_opencode_config(home)
+    _copy_credentials(home)
 
     agent = DisposableAgent(home=home, opencode_bin=opencode_bin, env=env)
     if skills_dir is not None:
