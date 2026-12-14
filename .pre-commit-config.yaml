@@ -153,8 +153,18 @@ repos:
     name: support script tests
     entry: uv run .scripts/run-tests.py python_scripts -q
     language: system
-    files: ^(\.scripts/.*\.py|tests/test_.*\.py)$
+    files: ^(\.scripts/.*\.py|tests/.*\.py|tests/evidence/.*)$
     pass_filenames: false
+
+  # A skill nobody has tried on a real assistant, or tried before its last edit,
+  # is the failure the other layers cannot see. The run itself happens on a
+  # contributor's machine; this checks the recording still describes the bytes.
+  - id: kit-evidence
+    name: The skill carries evidence matching the bytes committed
+    entry: uv run --script .scripts/check_evidence.py
+    language: system
+    files: ^(skills|rules|tests/evidence)/|^tests/(disposable_agent|test_disposable_agent|test_fkb_skill)\.py$
+    pass_filenames: true
 
   # Every committed SKILL.md must be skills.sh-discoverable: name + description.
   - id: skill-frontmatter

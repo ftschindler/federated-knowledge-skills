@@ -89,11 +89,14 @@ machine, the Linux governance job is the authority.
 
 ### Running the tests
 
-Three layers, all run by:
+Two layers run in CI and at commit time, both by:
 
 ```bash
 make test
 ```
+
+The third drives a real agent, and runs on your machine when the skill changes:
+see [The disposable agent](#the-disposable-agent).
 
 #### Support scripts
 
@@ -123,13 +126,33 @@ what needs correcting.
 
 #### The disposable agent
 
-Slower and non-deterministic, because it drives a real agent:
+Slower and non-deterministic, because it drives a real agent, and recorded rather than run
+in CI:
 
 ```bash
-make test_agent
+make record_evidence KIT=fkb RECORD_ARGS="--model github-copilot/claude-sonnet-5.5"
 ```
 
-These tests
+This layer used to run in CI on opencode's free models. From GitHub's runners those are out
+of quota, and opencode waits on the error instead of exiting, so about half the runs hung
+until the job was cancelled at its 20-minute cap. So the run now happens on your machine,
+against the assistant you have already authenticated, and CI checks the recording.
+
+`.scripts/record_evidence.py` runs every `agent`-marked test with your opencode credentials
+copied into each agent, and writes the outcome of each into `tests/evidence/fkb.json`,
+beside the SHA-256 of every file the run depended on: the skill, its rule, and the
+scenarios themselves. `.scripts/check_evidence.py` is the offline half. It runs in the
+support-script layer and as the `kit-evidence` hook, and fails when any of those files
+changed after the recording, when a file was added or removed, or when a scenario failed.
+
+**So editing the skill or a scenario means re-recording.** The hook says so. A failing
+recording is committable on purpose: a skill that does not work is better described than
+hidden, and the check then names the scenario.
+
+`make test_agent` runs the same scenarios without recording, for when you are working on
+one.
+
+The scenarios
 
 - build a [disposable agent](#a-disposable-agent),
 - send it a message (the non-deterministic part),
@@ -151,7 +174,7 @@ afterwards. Building one
 
 - creates a `HOME` (and `USERPROFILE`) with all `XDG_*` redirected into it,
 - drops every `OPENCODE*` variable from the inherited environment,
-- installs a pinned `opencode` (an agent runtime plus free access to its default model),
+- installs a pinned `opencode`, and copies in your opencode credentials and nothing else,
 - copies skill directories from a given source into `~/.agents/skills`.
 
 > Dropping those variables matters more than it looks. `OPENCODE_CONFIG_DIR` overrides

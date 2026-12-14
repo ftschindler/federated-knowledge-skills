@@ -78,7 +78,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     # Clones two real published bundles and runs the CLI against them. No LLM,
-    # so this is minutes rather than the agent job's quarter hour, but it does
+    # so this is minutes rather than an agent run's quarter hour, but it does
     # reach the network and it does depend on repositories this one does not
     # own: a failure here can mean somebody restructured their bundle, which is
     # a true statement about the federation and worth being told about.
@@ -104,49 +104,6 @@ jobs:
     - name: Run the CLI against real bundles
       run: uv run .scripts/run-tests.py federation
 
-  agent_tests:
-    name: 🛠 (Agent tests, ${{ matrix.os }})
-    # Both, like the other two. This layer is the only one that exercises the
-    # skill the way a person meets it - an agent reading SKILL.md and typing what
-    # it says - so it is the only one that can catch an instruction which only
-    # parses in a POSIX shell. A user hit exactly that, and nothing else here
-    # would have told us. The jobs run in parallel, so the wall clock is one
-    # agent run either way.
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    # Two e2e tests: one builds a disposable agent, one additionally talks to it.
-    # A run's duration swings with the tool path the model picks, so the cap is
-    # generous; anything past it is a problem, not a slow runner.
-    timeout-minutes: 20
-    steps:
-
-    - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-    - name: Setup node
-      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
-      with:
-        node-version: "24"
-
-    - name: Setup uv
-      uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
-      with:
-        # This repository has no pyproject.toml and no lockfile: every script
-        # carries its own dependencies in a PEP 723 header, so those files are
-        # what a cache here has to be keyed on. Left to the default globs the
-        # action matches nothing, says so, and keeps a cache that can never be
-        # invalidated - which is worse than none, because it goes stale in
-        # silence.
-        cache-dependency-glob: |
-          .scripts/*.py
-          skills/fkb/scripts/*
-
-    - name: Drive a disposable agent
-      run: uv run .scripts/run-tests.py agent
-
   tests:
     name: 🛠 (Tests)
     # The single job branch protection requires. A matrix job's check is named
@@ -156,7 +113,7 @@ jobs:
     # required. This one has a fixed name and fails unless every job above
     # actually succeeded.
     runs-on: ubuntu-latest
-    needs: [support_script_tests, federation_tests, agent_tests]
+    needs: [support_script_tests, federation_tests]
     # `always()`, or this job is skipped the moment anything it needs fails,
     # and a skipped required check is one that never reports.
     if: always()

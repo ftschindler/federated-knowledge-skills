@@ -16,8 +16,8 @@ guard-%:
 		exit 1; \
 	}
 
-## Run all tests (support scripts, real bundles, and the disposable agent)
-test: test_python_scripts test_federation test_agent
+## Run the tests CI runs (support scripts and real bundles)
+test: test_python_scripts test_federation
 
 # Each layer is one call into .scripts/run-tests.py, which composes the `uvx`
 # invocation in Python. That composition used to be a `$(shell ...)` here, which
@@ -32,9 +32,14 @@ test_python_scripts: | guard-uv
 test_federation: | guard-git guard-uv
 	uv run .scripts/run-tests.py federation
 
-## Test the disposable agent by actually driving one (slow, needs network)
+## Drive the disposable agent without recording (slow, needs network + opencode credentials)
 test_agent: | guard-node guard-npm guard-npx guard-uv
 	uv run .scripts/run-tests.py agent
+
+## Drive the disposable agent and record the evidence CI checks (KIT=<name>)
+record_evidence: | guard-node guard-npm guard-npx guard-uv
+	@test -n "$(KIT)" || { printf 'usage: make record_evidence KIT=<name>\n' >&2; exit 1; }
+	uv run --script .scripts/record_evidence.py $(KIT) $(RECORD_ARGS)
 
 ## Run the full pre-commit guard suite against all files
 check: | guard-uvx
@@ -48,4 +53,4 @@ agent: | guard-uv
 bootstrap: | guard-git guard-uvx
 	uvx prek install
 
-.PHONY: help test test_python_scripts test_federation test_agent check agent bootstrap
+.PHONY: help test test_python_scripts test_federation test_agent record_evidence check agent bootstrap
